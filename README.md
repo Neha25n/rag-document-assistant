@@ -6,7 +6,7 @@ scoring**, so it never silently makes things up.
 
 ## Why this project (and not a basic "chat with PDF" clone)
 
-Most beginner RAG demos just answer questions. This one:
+This one:
 - **Cites its sources** — every answer shows which file and page it came from.
 - **Knows when it doesn't know** — if retrieved chunks aren't similar enough
   to the question, it says so instead of hallucinating.
@@ -70,17 +70,9 @@ answer, plus keywords that should appear in a correct answer. Then:
 ```
 python eval.py
 ```
-This prints a pass/fail per question and a final accuracy percentage —
-use this number in your resume line.
+This prints a pass/fail per question and a final accuracy percentage 
 
-## Resume line
-
-> Built a RAG-based document Q&A assistant using LangChain, FAISS, and
-> Groq, with page-level source citations and confidence-based
-> hallucination guarding — achieved X% accuracy on a self-designed
-> 20-question evaluation set.
-
-## Possible extensions (if you have more time)
+## Possible extensions
 
 - Swap keyword-match evaluation in `eval.py` for the RAGAS library
   (faithfulness, context precision) for a more rigorous metric.
