@@ -1,5 +1,7 @@
 # RAG Document Assistant
 
+🌐 **Live Demo:** [Click here to view the website](https://rag-document-assistant-pehczdwamhfrtwnovndfjh.streamlit.app/)
+
 ![Python](https://img.shields.io/badge/python-3.10%2B-blue)
 ![LangChain](https://img.shields.io/badge/LangChain-FAISS%20%2B%20BM25-informational)
 ![Streamlit](https://img.shields.io/badge/UI-Streamlit-red)
