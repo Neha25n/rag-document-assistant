@@ -1,174 +1,251 @@
 # RAG Document Assistant
 
-A Retrieval-Augmented Generation (RAG) assistant that answers questions
-about your own documents — with **source citations** and **confidence
-scoring**, so it never silently makes things up.
+![Python](https://img.shields.io/badge/python-3.10%2B-blue)
+![LangChain](https://img.shields.io/badge/LangChain-FAISS%20%2B%20BM25-informational)
+![Streamlit](https://img.shields.io/badge/UI-Streamlit-red)
+![Tests](https://img.shields.io/badge/tests-18%20passing-brightgreen)
 
-## Why this project (and not a basic "chat with PDF" clone)
+A retrieval-augmented generation (RAG) application that answers questions about your own PDF and text documents. Every answer is cited with its file, page and similarity score, and the app declines to answer when the documents don't contain a close enough match.
 
-Most beginner RAG demos just answer questions. This one:
-- **Cites its sources** — every answer shows which file and page it came from.
-- **Knows when it doesn't know** — if retrieved chunks aren't similar enough
-  to the question, it says so instead of hallucinating.
-- **Uses hybrid retrieval, not just vector search** — semantic (vector)
-  search alone struggles with short, acronym-style queries. Testing this
-  project found exactly that failure: asking "What is KDSIFD?" retrieved
-  the results section (where the acronym is repeated often) instead of
-  the abstract, where it's actually defined. Adding BM25 keyword search
-  alongside vector search, fused with Reciprocal Rank Fusion, fixes this
-  — see `retrieval.py`.
-- **Uses a principled, bounded confidence score** — cosine similarity
-  (0 = unrelated, ~1 = near-identical), computed directly via normalized
-  embeddings, instead of a raw distance whose "good"/"bad" range depends
-  on the embedding model and document set. See the threshold derivation
-  in `rag_chain.py`.
-- **Is measured, not just demoed** — a re-runnable golden dataset with
-  regression tracking, plus automatic checks on every new upload.
-- **Lets anyone add their own documents from the browser** — upload a
-  PDF/TXT or paste text directly in the app; no terminal access needed.
+![App screenshot](docs/screenshot.png)
+
+## Table of contents
+
+- [Features](#features)
+- [Architecture](#architecture)
+- [Tech stack](#tech-stack)
+- [Project structure](#project-structure)
+- [Getting started](#getting-started)
+- [Usage](#usage)
+- [Configuration](#configuration)
+- [Evaluation](#evaluation)
+- [Testing](#testing)
+- [Design decisions](#design-decisions)
+- [Limitations](#limitations)
+- [Roadmap](#roadmap)
+- [Author](#author)
+
+## Features
+
+- **Bring your own documents.** Upload PDF/TXT files or paste text in the sidebar. They are indexed immediately; nothing is tied to a fixed document set.
+- **Hybrid retrieval.** Semantic search (FAISS) and keyword search (BM25) run together and are merged with Reciprocal Rank Fusion, so both natural-language questions and exact terms or acronyms work.
+- **Source citations.** Each answer lists the chunks it was built from, with file name, page number and cosine similarity.
+- **Confidence gate.** If the best similarity is below a calibrated threshold, the app refuses instead of letting the LLM guess. No LLM call is made in that case.
+- **Ingestion health check.** After each upload: pages with no extractable text (scanned PDFs), near-empty, garbled and duplicate chunks.
+- **Retrieval self-test.** The LLM writes questions from random chunks of a document and the app checks that the right chunk is retrieved (hit@k, MRR).
+- **Reproducible evaluation.** A command-line runner scores a fixed question set (answer accuracy, refusal accuracy, retrieval hit rate), saves every run, and flags regressions against the previous one.
+- **Threshold calibration.** A sweep re-grades one run at many thresholds so the cutoff is chosen from data.
 
 ## Architecture
 
-```
-Documents (PDF/TXT)
-      │
-      ▼
-Text Splitter (chunking, with overlap)
-      │
-      ▼
-Normalized Embeddings (sentence-transformers, local & free)
-      │
-      ├──────────────────────────────┐
-      ▼                               ▼
-FAISS Vector Store              BM25 Keyword Index
-(semantic similarity)           (exact term matching)
-      │                               │
-      └───────────────┬───────────────┘
-                       ▼
-         Reciprocal Rank Fusion (retrieval.py)
-                       │
-         Confidence check (cosine similarity threshold)
-                       │
-          ┌────────────┴────────────┐
-          │                          │
-  Confident: generate         Not confident:
-  answer with Groq LLM        say "not found"
-          │
-          ▼
-  Answer + cited sources (with similarity scores)
+```mermaid
+flowchart TD
+    subgraph Indexing
+        A[PDF / TXT upload or pasted text] --> B[Parse and split<br/>800 chars, 150 overlap]
+        B --> C[Embed with MiniLM<br/>unit-length vectors]
+        C --> D[(FAISS index)]
+        B --> E[(chunks.json<br/>for BM25)]
+    end
+    subgraph Query
+        Q[User question] --> V[Vector search<br/>top 10]
+        Q --> K[BM25 keyword search<br/>top 10]
+        D -.-> V
+        E -.-> K
+        V --> F[Reciprocal Rank Fusion<br/>keep best 4]
+        K --> F
+        F --> G{Best cosine similarity<br/>at or above 0.45?}
+        G -- yes --> L[Groq LLM answers<br/>from the 4 chunks]
+        G -- no --> R[Refuse: not found<br/>in the documents]
+        L --> O[Answer + cited sources]
+        R --> O
+    end
 ```
 
-## Setup
+Embeddings are normalized to unit length, so a dot product between the question vector and a chunk vector is exactly their cosine similarity. That score is the confidence measure.
 
-1. Install dependencies:
-   ```
-   pip install -r requirements.txt
-   ```
+## Tech stack
 
-2. Get a free Groq API key at https://console.groq.com, then:
-   ```
-   cp .env.example .env
-   # paste your key into .env
-   ```
+| Layer | Choice |
+| --- | --- |
+| Language | Python 3.10+ |
+| Orchestration | LangChain |
+| Embeddings | `sentence-transformers/all-MiniLM-L6-v2` (local, no API key) |
+| Vector store | FAISS (`faiss-cpu`) |
+| Keyword search | `rank_bm25` (BM25Okapi) |
+| LLM | Groq API, default model `openai/gpt-oss-20b`, temperature 0 |
+| PDF parsing | `pypdf` |
+| UI | Streamlit |
+| Tests | pytest |
 
-3. Run the app:
-   ```
-   streamlit run app.py
-   ```
+## Project structure
 
-4. In the sidebar, upload a PDF/TXT file (or paste text directly) —
-   it's indexed immediately, and you can start asking questions as
-   soon as it finishes. Upload more documents any time; a
-   "Clear all documents" button resets the index if you want to start
-   over.
-
-### Alternative: pre-load documents from the command line
-
-If you'd rather index a batch of documents before starting the app
-(e.g. to prepare a deployment), drop PDF/TXT files into `data/` and run:
 ```
-python ingest.py
+rag-document-assistant/
+├── app.py                 Streamlit interface
+├── workspace.css          UI styling
+├── ingest.py              Loading, chunking, embedding, saving the index
+├── retrieval.py           BM25 search and Reciprocal Rank Fusion
+├── rag_chain.py           Retrieval, confidence gate, LLM call
+├── eval.py                Golden-dataset evaluation and threshold sweep
+├── doc_check.py           Ingestion health report and retrieval self-test
+├── golden_dataset.json    Evaluation questions
+├── requirements.txt
+├── .env.example           Template for your API key
+├── data/                  Your documents (PDFs are git-ignored)
+├── vectorstore/           Generated index (git-ignored)
+├── eval_results/          Saved evaluation runs (git-ignored)
+└── tests/                 conftest.py, test_eval.py, test_doc_check.py
 ```
-This rebuilds the vector store from everything in `data/`. The app
-will pick it up automatically — you can still upload more documents
-on top of it once it's running.
 
-### Note on hosted deployments
+## Getting started
 
-Streamlit Community Cloud's filesystem is ephemeral — anything
-uploaded through the app (including the vector store built from it)
-is lost when the app restarts or redeploys. For a persistent public
-demo, pre-load your documents with `python ingest.py` and commit
-`data/` and `vectorstore/` before deploying, or accept that uploads
-only last for the current session.
+### Prerequisites
 
-## Testing and evaluation
+- Python 3.10 or newer
+- A free Groq API key from https://console.groq.com
+- Internet access on first run (downloads the embedding model, about 90 MB)
 
-Three layers, each answering a different question:
+### Installation
 
-**1. Golden dataset — "did my change make the pipeline better or worse?"**
-`golden_dataset.json` holds questions with known answers (expected
-keywords, source file and page, and some `"answerable": false`
-questions the documents do NOT cover). Re-run it whenever you change
-chunk size, the embedding model, retrieval or the threshold:
+```bash
+git clone https://github.com/Neha25n/rag-document-assistant
+cd rag-document-assistant
+
+python -m venv venv
+# Windows PowerShell:  .\venv\Scripts\Activate.ps1
+# macOS / Linux:       source venv/bin/activate
+
+pip install -r requirements.txt
 ```
-python eval.py                    # full run (uses the LLM)
-python eval.py --retrieval-only   # free: retrieval + confidence gate only
-python eval.py --sweep            # calibrate SIMILARITY_THRESHOLD from data
+
+### Configure
+
+Copy `.env.example` to `.env` and add your key:
+
+```
+GROQ_API_KEY=your_key_here
+```
+
+`.env` is git-ignored. Never commit it.
+
+### Run
+
+```bash
+streamlit run app.py
+```
+
+Open http://localhost:8501.
+
+## Usage
+
+1. Upload one or more PDF/TXT files in the sidebar, or paste text. Check the health check panel for warnings.
+2. Ask a question in the chat box. Specific questions work best, for example "What is a Multi-AZ deployment?".
+3. Expand **Sources** under an answer to see the exact chunks, pages and similarity scores.
+4. Use **Run retrieval self-test** to check how well a new document is retrieved.
+5. **Clear all documents** resets the index.
+
+To index files before starting the app, put them in `data/` and run `python ingest.py`.
+
+## Configuration
+
+| Setting | Where | Default | Purpose |
+| --- | --- | --- | --- |
+| `GROQ_API_KEY` | `.env` | none (required) | Groq authentication |
+| `GROQ_MODEL` | `.env` | `openai/gpt-oss-20b` | LLM used for answers; change it if Groq retires a model |
+| `SIMILARITY_THRESHOLD` | `rag_chain.py` | `0.45` | Minimum best cosine similarity to answer |
+| `TOP_K` | `rag_chain.py` | `4` | Chunks sent to the LLM |
+| `CANDIDATE_POOL` | `rag_chain.py` | `10` | Candidates taken from each search before fusion |
+| Chunk size / overlap | `ingest.py` | 800 / 150 characters | Text splitting |
+
+## Evaluation
+
+The evaluation set is a list of questions with expected keywords, an expected source file and page, and some deliberately unanswerable questions that the app should refuse.
+
+```json
+{
+  "id": "ec2-acronym",
+  "question": "What does EC2 stand for?",
+  "expected_keywords": ["Elastic Compute Cloud"],
+  "expected_source": "AWS EC2.pdf",
+  "expected_page": 1,
+  "tags": ["acronym"]
+}
+```
+
+```bash
+python eval.py                    # full run (calls the LLM)
+python eval.py --retrieval-only   # retrieval and gate only, no LLM calls
+python eval.py --sweep            # re-grade at many thresholds
 python eval.py --judge            # LLM-grade items that have expected_answer
-python eval.py --min-accuracy 0.8 --fail-on-regression
+python eval.py --dataset other.json
+python eval.py --min-accuracy 0.8 --fail-on-regression   # non-zero exit code for CI
 ```
-Every run is saved in `eval_results/` and diffed against the previous
-one, so a question that used to pass and now fails is flagged as a
-REGRESSION. The shipped dataset is written for the sample paper in
-`data/`; for your own documents, build a new one (below) — a golden
-set is always specific to its document set. Grow it toward 50+
-questions for numbers you can trust.
 
-**2. New-document checks — "did this upload ingest properly?"**
-Runs automatically in the app after every upload (the *Document
-health check* panel), and from the CLI:
-```
-python doc_check.py                          # health report, all documents
-python doc_check.py "file.pdf" --selftest    # + LLM-generated question retrieval test
-python doc_check.py "file.pdf" --selftest --export golden_dataset.json
-```
-The health report catches scanned PDFs with no extractable text,
-junk/duplicate/tiny chunks. The self-test has the LLM write questions
-from random chunks and checks the right chunk is retrieved (hit@k,
-MRR). `--export` appends those questions to the golden dataset marked
-`needs_review` — read and correct them before trusting them.
-(Generated questions reuse the passage's wording, so this is an
-optimistic retrieval test; it catches broken ingestion, not subtle
-retrieval weaknesses.)
+Each run is saved in `eval_results/` and compared with the previous one; questions that passed before and fail now are reported as regressions.
 
-**3. Unit tests — "is the code itself correct?"**
+### Results
+
+Measured on a 27-question set written from AWS course slides (EC2, EBS, RDS, VPC): 20 answerable and 7 unanswerable questions.
+
+| Metric | Result |
+| --- | --- |
+| Correct source page retrieved | 20 / 20 |
+| Answers containing the expected keywords | 18 / 20 |
+| Unanswerable questions correctly refused | 7 / 7 |
+
+Notes on these numbers:
+
+- A threshold sweep from 0.00 to 0.80 showed the best results between 0.40 and 0.60. At the initial guess of 0.30, only 5 of 7 unanswerable questions were refused: two cloud-related questions (Azure, Google Cloud) scored 0.37 and 0.35 against the AWS slides and were answered. The threshold is now 0.45.
+- The threshold was chosen on the same 27 questions that are reported, so the figures are likely optimistic. The set is small.
+- "Correct" means the expected keywords appear in the answer. It is a keyword check, not a human judgment.
+- The slides used for the question set are not included in this repository. For your own documents, generate a starting set with `python doc_check.py "your.pdf" --selftest --export golden_dataset.json`, review and correct the questions, then run `python eval.py --sweep`.
+
+### Checking new documents
+
+```bash
+python doc_check.py                         # health report for all indexed documents
+python doc_check.py "file.pdf" --selftest   # also run the retrieval self-test
 ```
+
+## Testing
+
+```bash
 pytest
 ```
-Runs offline with a fake embedding model (no download, no API key).
 
-## Resume line
+18 unit tests cover grading logic, threshold re-grading, run comparison, dataset validation, health checks, question parsing and the evaluation CLI. They use a deterministic fake embedding model, so they run offline without an API key.
 
-> Built a RAG-based document Q&A assistant using LangChain, FAISS, and
-> Groq, with page-level source citations and confidence-based
-> hallucination guarding — achieved X% accuracy on a self-designed
-> 20-question evaluation set.
+## Design decisions
 
-## Migrating from an older vector store
+| Decision | Reason |
+| --- | --- |
+| Hybrid BM25 + vector search | On a research paper, "What is KDSIFD?" returned the results section instead of the abstract that defines the acronym. Vector search alone handles rare acronyms poorly. |
+| Cosine similarity as the confidence score | A raw FAISS distance has no fixed scale; the "good" range depends on the data. Normalized embeddings give a bounded score. |
+| Threshold chosen from a sweep | The first value was a guess and let off-topic questions through. |
+| Model name in configuration | Groq retired the originally used model, which produced 404 errors. |
+| Local embedding model | No second API key, no cost, works offline after the first download. |
+| Refusal without an LLM call | Saves cost and removes the chance of a made-up answer. |
 
-This version changed how embeddings are stored (normalized to unit
-length, for exact cosine-similarity scoring) and added `chunks.json`
-for the BM25 keyword index. A `vectorstore/` folder built before this
-change is incompatible — delete it (or click "Clear all documents" in
-the app) and re-ingest your documents once.
+## Limitations
 
-## Possible extensions (if you have more time)
+- No OCR. Image-only pages (common in slide decks) cannot be searched; the health check reports them.
+- It answers questions about specific passages. Whole-corpus requests such as "summarize everything" are usually refused because no single chunk matches.
+- Each question is answered independently; chat history is displayed but not sent back to the model.
+- The index is stored in one local folder shared by all users of the app, so it is designed for a single user. A public deployment needs per-user storage or a read-only demo mode.
+- On Streamlit Community Cloud the file system is temporary, so uploads are lost on restart.
+- Only PDF and TXT are supported.
+- Evaluation is small and keyword-based (see Results).
 
-- Swap keyword-match evaluation in `eval.py` for the RAGAS library
-  (faithfulness, context precision) for a more rigorous metric.
-- Add re-ranking with a cross-encoder model on top of the fused
-  candidates, for even better precision on ambiguous queries.
-- Support multi-document conflict detection ("Doc A says X, Doc B says Y").
-- Run `python eval.py --sweep` on a 50+ question golden set to calibrate
-  `SIMILARITY_THRESHOLD` instead of the current eyeballed default.
+## Roadmap
+
+- [ ] Hide unrelated sources and skip near-empty chunks at indexing time
+- [ ] Per-document summaries and OCR for image-only pages
+- [ ] Cross-encoder re-ranking of the fused results
+- [ ] Conversation memory for follow-up questions
+- [ ] Per-user indexes and a read-only demo mode for deployment
+- [ ] Larger evaluation set with held-out questions
+
+## Author
+
+Neha Kumari, B.Tech Computer Science and Engineering, C. V. Raman Global University.
+GitHub: [@Neha25n](https://github.com/Neha25n)
