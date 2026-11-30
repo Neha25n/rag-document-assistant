@@ -7,7 +7,8 @@
 
 A retrieval-augmented generation (RAG) application that answers questions about your own PDF and text documents. Every answer is cited with its file, page and similarity score, and the app declines to answer when the documents don't contain a close enough match.
 
-![App screenshot](docs/screenshot.png)
+![App screenshot](docs/screenshot1.png)
+![App screenshot](docs/screenshot2.png)
 
 ## Table of contents
 
