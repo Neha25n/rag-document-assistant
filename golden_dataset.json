@@ -1,0 +1,300 @@
+[
+  {
+    "id": "rds-definition",
+    "question": "What is Amazon RDS?",
+    "expected_keywords": [
+      "relational database"
+    ],
+    "expected_source": "AWS RDS.pdf",
+    "expected_page": 2,
+    "tags": [
+      "definition"
+    ]
+  },
+  {
+    "id": "rds-engines",
+    "question": "Which database engines does Amazon RDS support?",
+    "expected_keywords": [
+      "Aurora",
+      "PostgreSQL"
+    ],
+    "expected_source": "AWS RDS.pdf",
+    "tags": [
+      "list"
+    ]
+  },
+  {
+    "id": "rds-multi-az",
+    "question": "What happens in an RDS Multi-AZ deployment when a failure is detected?",
+    "expected_keywords": [
+      "standby"
+    ],
+    "expected_source": "AWS RDS.pdf",
+    "expected_page": 9,
+    "tags": [
+      "detail"
+    ]
+  },
+  {
+    "id": "rds-storage",
+    "question": "What storage types does RDS offer?",
+    "expected_keywords": [
+      "Provisioned IOPS",
+      "Magnetic"
+    ],
+    "expected_source": "AWS RDS.pdf",
+    "expected_page": 10,
+    "tags": [
+      "list"
+    ]
+  },
+  {
+    "id": "rds-security-group",
+    "question": "How do RDS security groups control network access?",
+    "expected_keywords": [
+      "CIDR"
+    ],
+    "expected_source": "AWS RDS.pdf",
+    "expected_page": 11,
+    "tags": [
+      "detail"
+    ]
+  },
+  {
+    "id": "ebs-definition",
+    "question": "What is Amazon EBS?",
+    "expected_keywords": [
+      "block"
+    ],
+    "expected_source": "AWS EBS.pdf",
+    "expected_page": 1,
+    "tags": [
+      "definition"
+    ]
+  },
+  {
+    "id": "ebs-same-az",
+    "question": "Must an EBS volume be in the same Availability Zone as the EC2 instance it attaches to?",
+    "expected_keywords": [
+      "same"
+    ],
+    "expected_source": "AWS EBS.pdf",
+    "expected_page": 5,
+    "tags": [
+      "detail"
+    ]
+  },
+  {
+    "id": "ebs-benefits",
+    "question": "What are the benefits of using EBS volumes?",
+    "expected_keywords": [
+      "persistence",
+      "encryption"
+    ],
+    "expected_source": "AWS EBS.pdf",
+    "tags": [
+      "list"
+    ]
+  },
+  {
+    "id": "ebs-snapshots",
+    "question": "How do EBS snapshots work?",
+    "expected_keywords": [
+      "incremental"
+    ],
+    "expected_source": "AWS EBS.pdf",
+    "expected_page": 10,
+    "tags": [
+      "detail"
+    ]
+  },
+  {
+    "id": "ec2-acronym",
+    "question": "What does EC2 stand for?",
+    "expected_keywords": [
+      "Elastic Compute Cloud"
+    ],
+    "expected_source": "AWS EC2.pdf",
+    "expected_page": 1,
+    "tags": [
+      "acronym"
+    ]
+  },
+  {
+    "id": "ec2-instance-limit",
+    "question": "What is the default maximum number of EC2 instances per region?",
+    "expected_keywords": [
+      "20"
+    ],
+    "expected_source": "AWS EC2.pdf",
+    "expected_page": 1,
+    "tags": [
+      "numeric"
+    ]
+  },
+  {
+    "id": "ec2-purchasing",
+    "question": "What are the different ways to pay for EC2 instances?",
+    "expected_keywords": [
+      "Spot",
+      "Reserved",
+      "On-Demand"
+    ],
+    "expected_source": "AWS EC2.pdf",
+    "expected_page": 10,
+    "tags": [
+      "list"
+    ]
+  },
+  {
+    "id": "ec2-status-frequency",
+    "question": "How often does EC2 run status checks on instances?",
+    "expected_keywords": [
+      "minute"
+    ],
+    "expected_source": "AWS EC2.pdf",
+    "expected_page": 12,
+    "tags": [
+      "numeric"
+    ]
+  },
+  {
+    "id": "ec2-key-pair",
+    "question": "What is an EC2 key pair used for?",
+    "expected_keywords": [
+      "private key"
+    ],
+    "expected_source": "AWS EC2.pdf",
+    "expected_page": 16,
+    "tags": [
+      "detail"
+    ]
+  },
+  {
+    "id": "ec2-termination-protection",
+    "question": "What does EC2 termination protection do?",
+    "expected_keywords": [
+      "protect"
+    ],
+    "expected_source": "AWS EC2.pdf",
+    "expected_page": 24,
+    "tags": [
+      "detail"
+    ]
+  },
+  {
+    "id": "ec2-sg-default",
+    "question": "Which security group rules are added by default, inbound or outbound?",
+    "expected_keywords": [
+      "outbound"
+    ],
+    "expected_source": "AWS EC2.pdf",
+    "expected_page": 22,
+    "tags": [
+      "detail"
+    ]
+  },
+  {
+    "id": "vpc-definition",
+    "question": "What is Amazon VPC?",
+    "expected_keywords": [
+      "virtual network"
+    ],
+    "expected_source": "AWS VPC.pdf",
+    "tags": [
+      "definition"
+    ]
+  },
+  {
+    "id": "vpc-igw",
+    "question": "What is an internet gateway in a VPC?",
+    "expected_keywords": [
+      "internet"
+    ],
+    "expected_source": "AWS VPC.pdf",
+    "expected_page": 4,
+    "tags": [
+      "definition"
+    ]
+  },
+  {
+    "id": "vpc-public-subnet",
+    "question": "What makes a subnet public?",
+    "expected_keywords": [
+      "route"
+    ],
+    "expected_source": "AWS VPC.pdf",
+    "expected_page": 10,
+    "tags": [
+      "detail"
+    ]
+  },
+  {
+    "id": "vpc-cidr-24",
+    "question": "How many private IPv4 addresses does a /24 CIDR block provide?",
+    "expected_keywords": [
+      "256"
+    ],
+    "expected_source": "AWS VPC.pdf",
+    "expected_page": 14,
+    "tags": [
+      "numeric"
+    ]
+  },
+  {
+    "id": "oos-capital",
+    "question": "What is the capital of France?",
+    "answerable": false,
+    "tags": [
+      "out-of-scope"
+    ]
+  },
+  {
+    "id": "oos-recipe",
+    "question": "Give me a recipe for chocolate cake.",
+    "answerable": false,
+    "tags": [
+      "out-of-scope"
+    ]
+  },
+  {
+    "id": "oos-cricket",
+    "question": "Who won the last cricket world cup?",
+    "answerable": false,
+    "tags": [
+      "out-of-scope"
+    ]
+  },
+  {
+    "id": "oos-bitcoin",
+    "question": "What is the current price of Bitcoin?",
+    "answerable": false,
+    "tags": [
+      "out-of-scope"
+    ]
+  },
+  {
+    "id": "oos-pytorch",
+    "question": "How do I train a neural network in PyTorch?",
+    "answerable": false,
+    "tags": [
+      "out-of-scope"
+    ]
+  },
+  {
+    "id": "oos-azure",
+    "question": "How do I create a storage account in Microsoft Azure?",
+    "answerable": false,
+    "tags": [
+      "out-of-scope"
+    ]
+  },
+  {
+    "id": "oos-gcp",
+    "question": "How do I set up Kubernetes on Google Cloud?",
+    "answerable": false,
+    "tags": [
+      "out-of-scope"
+    ]
+  }
+]

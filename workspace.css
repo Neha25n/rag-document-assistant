@@ -1,0 +1,219 @@
+:root {
+    --workspace-paper: #101113;
+    --workspace-sidebar: #16171a;
+    --workspace-panel: #1d1f23;
+    --workspace-ink: #f0ede7;
+    --workspace-muted: #adb0b8;
+    --workspace-line: #34363d;
+    --workspace-control-line: #666972;
+    --workspace-accent: #d6b984;
+    --workspace-accent-wash: rgb(214 185 132 / 9%);
+    --workspace-focus-ring: rgb(214 185 132 / 20%);
+}
+
+.stApp, [data-testid="stHeader"], [data-testid="stBottomBlockContainer"] {
+    background: var(--workspace-paper);
+    color: var(--workspace-ink);
+}
+
+[data-testid="stMainBlockContainer"],
+[data-testid="stBottomBlockContainer"] {
+    max-width: 57rem;
+    padding-inline: clamp(1rem, 5vw, 4rem);
+}
+
+[data-testid="stMainBlockContainer"] {
+    padding-top: clamp(4.75rem, 10vh, 7.5rem);
+}
+
+[data-testid="stSidebar"] {
+    background: var(--workspace-sidebar);
+    border-right: 1px solid var(--workspace-line);
+}
+
+[data-testid="stSidebarUserContent"] {
+    padding: 2.25rem 1.25rem;
+}
+
+.library-heading, .files-heading {
+    display: flex;
+    align-items: center;
+    gap: 0.7rem;
+}
+
+.library-heading {
+    margin-bottom: 0.6rem;
+    padding-bottom: 1rem;
+    border-bottom: 1px solid var(--workspace-line);
+}
+
+.library-heading h2, .files-heading h3 {
+    margin: 0;
+    padding: 0;
+    color: var(--workspace-ink);
+    font-size: 1rem;
+    font-weight: 650;
+    letter-spacing: -0.02em;
+}
+
+.files-heading {
+    justify-content: space-between;
+    margin-bottom: 0.15rem;
+}
+
+.files-heading h3, .files-heading span {
+    font-size: 0.875rem;
+}
+
+.files-heading span {
+    min-width: 1.7rem;
+    padding: 0.05rem 0.35rem;
+    border: 1px solid var(--workspace-line);
+    border-radius: 0.45rem;
+    background: var(--workspace-panel);
+    color: var(--workspace-muted);
+    text-align: center;
+    font-variant-numeric: tabular-nums;
+}
+
+.document-mark {
+    display: inline-block;
+    flex: none;
+    width: 1.05rem;
+    height: 1.25rem;
+    border: 1.5px solid currentColor;
+    border-radius: 0.2rem;
+    background:
+        linear-gradient(currentColor, currentColor) 50% 43% / 55% 1px no-repeat,
+        linear-gradient(currentColor, currentColor) 50% 68% / 55% 1px no-repeat;
+    color: var(--workspace-accent);
+}
+
+.st-key-document-list [data-testid="stVerticalBlock"] {
+    gap: 0;
+}
+
+.st-key-document-list [data-testid="stText"] {
+    padding: 0.55rem 0;
+    border-bottom: 1px solid var(--workspace-line);
+    color: var(--workspace-ink);
+    font-family: inherit;
+    font-size: 0.875rem;
+    overflow-wrap: anywhere;
+}
+
+[data-testid="stSidebar"] [data-testid="stFileUploaderDropzone"] {
+    background: var(--workspace-panel);
+    border: 1px dashed var(--workspace-control-line);
+    border-radius: 0.7rem;
+}
+
+[data-testid="stSidebar"] [data-testid="stFileUploaderDropzone"]:is(:hover, :focus-within) {
+    border-color: var(--workspace-accent);
+}
+
+[data-testid="stExpander"] details {
+    border-color: var(--workspace-line);
+    border-radius: 0.6rem;
+}
+
+[data-testid="stExpander"] summary {
+    border-radius: 0.55rem;
+}
+
+[data-testid="stExpander"] summary:is(:hover, :focus-visible) {
+    background-color: var(--workspace-accent-wash);
+}
+
+[data-testid="stSidebar"] button[kind="tertiary"] {
+    color: var(--workspace-muted);
+}
+
+[data-testid="stSidebar"] button[kind="tertiary"]:hover {
+    color: var(--workspace-accent);
+}
+
+.workspace-header {
+    padding-bottom: clamp(1.5rem, 4vw, 2.25rem);
+    border-bottom: 1px solid var(--workspace-line);
+}
+
+.workspace-header h1 {
+    margin: 0;
+    padding: 0;
+    color: var(--workspace-ink);
+    font-family: Georgia, Cambria, serif;
+    font-size: clamp(2.45rem, 7vw, 4.75rem);
+    font-weight: 400;
+    line-height: 1.04;
+    letter-spacing: -0.05em;
+    text-wrap: balance;
+}
+
+.workspace-header p, .workspace-empty p {
+    margin: 0.8rem 0 0;
+    color: var(--workspace-muted);
+    font-size: 1rem;
+    line-height: 1.65;
+}
+
+.workspace-empty {
+    margin-top: clamp(1rem, 4vh, 2.5rem);
+    padding: clamp(1.35rem, 4vw, 2.4rem);
+    border: 1px solid var(--workspace-line);
+    border-radius: 0.9rem;
+    background: var(--workspace-sidebar);
+    box-shadow: 0 0.75rem 2rem rgb(0 0 0 / 18%);
+}
+
+.workspace-empty .document-mark {
+    display: block;
+    margin: 0.5rem;
+    box-shadow: 0 0 0 0.5rem var(--workspace-accent-wash);
+}
+
+.workspace-empty h2 {
+    margin: 1.25rem 0 0;
+    padding: 0;
+    color: var(--workspace-ink);
+    font-family: Georgia, Cambria, serif;
+    font-size: clamp(1.45rem, 4vw, 1.95rem);
+    font-weight: 400;
+    line-height: 1.15;
+    letter-spacing: -0.03em;
+}
+
+.workspace-empty p {
+    margin-top: 0.4rem;
+}
+
+[data-testid="stChatMessage"] {
+    margin-top: 0.5rem;
+    padding: clamp(0.9rem, 2.5vw, 1.25rem);
+    border: 1px solid var(--workspace-line);
+    border-radius: 0.7rem;
+    background: var(--workspace-sidebar);
+}
+
+[data-testid="stChatMessage"]:has([data-testid="stChatMessageContent"][aria-label="Chat message from user"]) {
+    background: var(--workspace-panel);
+}
+
+[data-testid="stChatInput"] [data-baseweb="textarea"] {
+    border-color: var(--workspace-control-line);
+    border-radius: 0.8rem;
+    background: var(--workspace-panel);
+}
+
+[data-testid="stChatInput"] [data-baseweb="textarea"]:focus-within {
+    border-color: var(--workspace-accent);
+    box-shadow: 0 0 0 3px var(--workspace-focus-ring);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    [data-testid="stFileUploaderDropzone"],
+    [data-testid="stExpander"] summary,
+    [data-testid="stChatInput"] [data-baseweb="textarea"] {
+        transition: background-color 150ms ease, border-color 150ms ease, box-shadow 150ms ease;
+    }
+}
